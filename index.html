@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FC RYSIO">
+<title>FC RYSIO • Live Match Center</title>
+<link rel="icon" type="image/jpeg" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
+<link rel="manifest" href="manifest.json">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; }
+  .top-sticky { position: sticky; top: 0; z-index: 100; }
+  .header { background: #1e293b; border-bottom: 1px solid #334155; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .badge { background: #10b981; color: #064e3b; font-weight: 800; padding: 6px 9px; border-radius: 8px; font-size: 12px; }
+  .btn { border: none; padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .btn-add { background: #10b981; color: #064e3b; font-weight: 700; }
+  .btn-sync { background: #2563eb; color: #fff; }
+  .btn-set { background: #334155; color: #f8fafc; }
+  .btn:disabled { background: #475569; cursor: not-allowed; }
+  .ticker-wrap { display: none; width: 100%; overflow: hidden; background: linear-gradient(90deg, #b45309, #d97706, #b45309); border-bottom: 1px solid #f59e0b; padding: 8px 0; white-space: nowrap; }
+  .ticker-text { display: inline-block; padding-left: 100%; font-size: 13px; font-weight: 700; color: #fffbeb; animation: marquee 18s linear infinite; }
+  .ticker-wrap:hover .ticker-text { animation-play-state: paused; }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+  .container { max-width: 720px; margin: 0 auto; padding: 14px 16px 24px; }
+  .refresh-bar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #94a3b8; margin-bottom: 12px; padding: 0 2px; gap: 8px; }
+  .ref-btn { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .ref-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .online-pill { display: none; align-items: center; gap: 5px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .online-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 6px #10b981; animation: livePulse 1.6s ease-in-out infinite; }
+  .toast { display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 520px; z-index: 300; background: #065f46; border: 1px solid #10b981; color: #ecfdf5; padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.45); }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .ctitle { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #94a3b8; font-weight: 700; margin: 0 0 12px 0; }
+  .ctitle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+  .ctitle-row .ctitle { margin: 0; }
+
+  .hero-card { display: none; background: linear-gradient(135deg, #064e3b 0%, #1e293b 70%); border-bottom: 1px solid #10b981; padding: 10px 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+  .hero-inner { max-width: 720px; margin: 0 auto; }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .hero-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: #34d399; font-weight: 800; }
+  .hero-cd { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(52, 211, 153, 0.4); color: #ecfdf5; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .hero-cd.is-live { background: rgba(220, 38, 38, 0.22); border-color: #ef4444; color: #fecaca; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: livePulse 1.2s ease-in-out infinite; }
+  @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+  .hero-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; line-height: 1.2; }
+  .hero-sub { font-size: 12px; color: #cbd5e1; margin-bottom: 6px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 11px; color: #e2e8f0; align-items: center; margin-bottom: 8px; }
+  .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero-map-btn { flex: 1; min-width: 140px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #10b981; color: #064e3b; text-decoration: none; font-weight: 800; font-size: 12px; padding: 8px 12px; border-radius: 9px; }
+  .hero-h2h-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; font-weight: 800; font-size: 12px; padding: 8px 12px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+  .hero-h2h-btn.full { flex: 1; }
+
+  .opp-link { cursor: pointer; transition: color 0.15s; }
+  .opp-link:hover { color: #38bdf8; }
+  .h2h-btn { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd; border-radius: 6px; padding: 3px 7px; font-size: 12px; cursor: pointer; }
+
+  .smart-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #334155; }
+  .sbadge { background: #0f172a; border: 1px solid #334155; color: #e2e8f0; padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .sbadge.fire { border-color: rgba(245,158,11,0.5); color: #fcd34d; background: rgba(245,158,11,0.1); }
+  .sbadge.shield { border-color: rgba(16,185,129,0.45); color: #6ee7b7; background: rgba(16,185,129,0.1); }
+  .sbadge.ball { border-color: rgba(56,189,248,0.45); color: #7dd3fc; background: rgba(56,189,248,0.1); }
+
+  .spark-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid #334155; display: none; }
+  .spark-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #94a3b8; font-weight: 600; margin-bottom: 6px; }
+  .spark-svg { width: 100%; height: 64px; display: block; overflow: visible; }
+
+  .rec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .rec-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px 8px; text-align: center; }
+  .rec-ico { font-size: 16px; margin-bottom: 4px; }
+  .rec-val { font-size: 14px; font-weight: 800; color: #f8fafc; line-height: 1.2; }
+  .rec-sub { font-size: 10px; color: #94a3b8; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .seg-tabs { display: inline-flex; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 2px; gap: 2px; }
+  .seg-btn { background: transparent; border: none; color: #94a3b8; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .seg-btn.active { background: #334155; color: #f8fafc; }
+
+  .h2h-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin-bottom: 14px; }
+  .h2h-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #0f172a; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+
+  .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .fpill { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .fpill.active { background: #10b981; border-color: #10b981; color: #064e3b; font-weight: 800; }
+
+  .cal-link { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; margin-bottom: 10px; }
+  .cal-android { background: #2563eb; color: #fff; }
+  .cal-ios { background: #f8fafc; color: #0f172a; }
+  .cal-web { background: #334155; color: #f8fafc; margin-bottom: 0; }
+
+  .sgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin-bottom: 14px; }
+  .sbox { background: #0f172a; padding: 10px 6px; border-radius: 10px; }
+  .sval { font-size: 20px; font-weight: 800; }
+  .slbl { font-size: 11px; color: #94a3b8; }
+  .bgrp { margin-bottom: 12px; }
+  .bhdr { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+  .ptrack { height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; display: flex; }
+  .frow { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #334155; padding-top: 12px; margin-top: 12px; }
+  .fdot { width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; margin-left: 4px; }
+  .W { background: #10b981; color: #064e3b; } .D { background: #f59e0b; color: #451a03; } .L { background: #ef4444; color: #fff; }
+  .CANC { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; font-size: 11px !important; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: #94a3b8; padding-bottom: 8px; border-bottom: 1px solid #334155; }
+  td { padding: 8px 0; border-bottom: 1px solid #0f172a; }
+  .mcard { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .mcard.cancelled { border-color: rgba(239, 68, 68, 0.45); background: rgba(30, 41, 59, 0.72); }
+  .canc-note { color: #fca5a5; font-weight: 700; }
+  .mtop { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; margin-bottom: 8px; gap: 6px; }
+  .mtop-right { display: inline-flex; align-items: center; gap: 5px; }
+  .tag { padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .home { background: rgba(16,185,129,0.15); color: #34d399; } .away { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .ebtn { background: #334155; border: none; color: #fff; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+  .mmain { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+  .spill { padding: 5px 12px; border-radius: 8px; font-weight: 800; font-size: 14px; white-space: nowrap; }
+  .mmeta { display: flex; flex-wrap: wrap; gap: 10px 12px; font-size: 12px; color: #94a3b8; margin-top: 10px; padding-top: 8px; border-top: 1px solid #0f172a; align-items: center; }
+  .mlink { color: #38bdf8; text-decoration: none; font-weight: 600; }
+  .wbadge { background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); color: #bae6fd; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; align-items: center; justify-content: center; padding: 14px; }
+  .mbox { background: #1e293b; border: 1px solid #475569; border-radius: 16px; width: 100%; max-width: 440px; padding: 18px; max-height: 92vh; overflow-y: auto; }
+  .mhdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #334155; padding-bottom: 10px; font-weight: 700; font-size: 16px; }
+  .fgrp { margin-bottom: 12px; width: 100%; }
+  .frow2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  input, select, textarea.farea { width: 100%; padding: 0 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; font-family: inherit; }
+  input, select { height: 42px; line-height: 40px; -webkit-appearance: none; appearance: none; }
+  textarea.farea { padding: 10px 12px; min-height: 90px; resize: vertical; line-height: 1.4; }
+  select { background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; padding-right: 32px; }
+  input:focus, select:focus, textarea.farea:focus { outline: none; border-color: #3b82f6; }
+  .nvbox { background: #0f172a; border: 1px dashed #475569; padding: 10px; border-radius: 8px; margin-top: 8px; display: none; }
+  .mftr { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid #334155; gap: 8px; }
+  .bsave { background: #10b981; color: #064e3b; font-weight: 700; height: 42px; padding: 0 14px; flex: 1; justify-content: center; font-size: 13px; }
+  .bcancel { background: #b45309; color: #fffbeb; font-weight: 700; height: 42px; padding: 0 12px; font-size: 12px; white-space: nowrap; }
+  .bdel { background: #7f1d1d; color: #fecaca; height: 42px; padding: 0 12px; }
+  .choice-btn { width: 100%; height: 50px; border-radius: 10px; font-size: 15px; font-weight: 700; justify-content: center; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<datalist id="oppsList"></datalist>
+<datalist id="catsList"><option value="Κ13"><option value="Κ14"><option value="Κ15"><option value="Κ16"><option value="Κ17"></datalist>
+
+<div id="toast" class="toast"></div>
+
+<div class="top-sticky">
+  <div class="header">
+    <div class="brand">
+      <div class="badge" id="hdrBadge">⚽</div>
+      <div><div style="font-weight:700;font-size:15px;" id="hdrTitle">FC RYSIO</div><div style="font-size:11px;color:#94a3b8;">Live Match Center</div></div>
+    </div>
+    <div style="display:flex;gap:5px;">
+      <button id="calBtn" class="btn btn-set" title="Προσθήκη στο Ημερολόγιο">📅</button>
+      <button id="addBtn" class="btn btn-add">➕ Νέος</button>
+      <button id="syncBtn" class="btn btn-sync">🔄</button>
+      <button id="setBtn" class="btn btn-set">⚙️</button>
+    </div>
+  </div>
+
+  <div id="tickerWrap" class="ticker-wrap">
+    <div id="tickerText" class="ticker-text"></div>
+  </div>
+
+  <div id="heroCard" class="hero-card"></div>
+</div>
+
+<div class="container">
+  <div class="refresh-bar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span id="lastUpd">🕒 Ενημέρωση...</span>
+      <span id="onlinePill" class="online-pill"><span class="online-dot"></span><span id="onlineCnt">1</span> online</span>
+    </div>
+    <button id="manualRefBtn" class="ref-btn">↻ Ανανέωση</button>
+  </div>
+
+  <div class="card">
+    <div class="ctitle" id="seasonTitle">📊 Συνολική Εικόνα Σεζόν</div>
+    <div class="sgrid">
+      <div class="sbox"><div class="sval" id="stP">0</div><div class="slbl">Αγώνες</div></div>
+      <div class="sbox"><div class="sval" style="color:#10b981;" id="stW">0</div><div class="slbl">Νίκες</div></div>
+      <div class="sbox"><div class="sval" style="color:#f59e0b;" id="stD">0</div><div class="slbl">Ισοπαλίες</div></div>
+      <div class="sbox"><div class="sval" style="color:#ef4444;" id="stL">0</div><div class="slbl">Ήττες</div></div>
+    </div>
+    <div class="bgrp">
+      <div class="bhdr"><span>Ποσοστό Νικών</span><span id="winPctTxt">0%</span></div>
+      <div class="ptrack"><div id="barWin" style="background:#10b981;width:0%"></div></div>
+    </div>
+    <div class="bgrp">
+      <div class="bhdr"><span id="gfTxt">⚔️ Επίθεση (0)</span><span id="gaTxt">Άμυνα (0) 🛡️</span></div>
+      <div class="ptrack"><div id="barGf" style="background:#3b82f6;width:50%"></div><div id="barGa" style="background:#ef4444;width:50%"></div></div>
+    </div>
+    <div class="frow"><span style="font-size:13px;font-weight:600;">🔥 Φόρμα (Τελευταία 5):</span><div id="formDots"></div></div>
+    <div id="smartBadges" class="smart-badges" style="display:none;"></div>
+    <div id="sparkWrap" class="spark-wrap">
+      <div class="spark-hdr"><span>📈 Εξέλιξη Γκολ Σεζόν</span><span id="sparkRange"></span></div>
+      <div id="sparkBox"></div>
+    </div>
+  </div>
+
+  <div id="recordsCard" class="card" style="display:none;">
+    <div class="ctitle">🏅 Ρεκόρ Σεζόν (Hall of Fame)</div>
+    <div id="recordsGrid" class="rec-grid"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle-row">
+      <div class="ctitle">🏆 Ανάλυση</div>
+      <div id="splitTabs" class="seg-tabs">
+        <button class="seg-btn active" data-tab="comp">Διοργανώσεις</button>
+        <button class="seg-btn" data-tab="venue">Έδρα</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th id="splitColHdr">Κατηγορία</th><th>Αγ.</th><th>Ν-Ι-Η</th><th>Γκολ</th></tr></thead>
+      <tbody id="splitBody"></tbody>
+    </table>
+  </div>
+
+  <div class="ctitle" style="margin-top:20px;">📅 Πρόγραμμα & Αποτελέσματα</div>
+  <div id="filterBar" class="filter-bar">
+    <button class="fpill active" data-filter="all">Όλα</button>
+    <button class="fpill" data-filter="upcoming">Επερχόμενα</button>
+    <button class="fpill" data-filter="official">Επίσημα</button>
+    <button class="fpill" data-filter="friendly">Φιλικά</button>
+    <button class="fpill" data-filter="home">🏠 Εντός</button>
+    <button class="fpill" data-filter="away">✈️ Εκτός</button>
+  </div>
+  <div id="matchesBox"><div class="card" style="text-align:center;color:#94a3b8;">⏳ Αρχικοποίηση...</div></div>
+</div>
+
+<div id="h2hModal" class="modal">
+  <div class="mbox" style="max-width:400px;">
+    <div class="mhdr"><span id="h2hTitle">⚔️ Προϊστορία</span><button id="closeH2hBtn" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">×</button></div>
+    <div id="h2hStats" class="h2h-stats"></div>
+    <div id="h2hList"></div>
+  </div>
+</div>
+
+<div id="calModal" class="modal">
+  <div class="mbox" style="max-width:340px;text-align:center;">
+    <div class="mhdr"><span>📅 Ημερολόγιο Ομάδας</span><button id="closeCalBtn" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">×</button></div>
+    <p style="font-size:12px;color:#94a3b8;margin:0 0 14px 0;line-height:1.45;">Συνδέστε το ημερολόγιο στο κινητό σας για αυτόματη ενημέρωση όλων των αγώνων:</p>
+    <a class="cal-link cal-android" target="_blank" href="https://calendar.google.com/calendar/u/0/r?cid=34214f471f897a0ed3c51cb3aa1bbbbda7f233587ce37aa7fc19a32ad9a9ecbe@group.calendar.google.com">🤖 Android / Google Calendar</a>
+    <a class="cal-link cal-ios" target="_blank" href="https://calendar.google.com/calendar/ical/34214f471f897a0ed3c51cb3aa1bbbbda7f233587ce37aa7fc19a32ad9a9ecbe%40group.calendar.google.com/public/basic.ics">🍎 iPhone / Apple Calendar</a>
+    <a class="cal-link cal-web" target="_blank" href="https://calendar.google.com/calendar/embed?src=34214f471f897a0ed3c51cb3aa1bbbbda7f233587ce37aa7fc19a32ad9a9ecbe@group.calendar.google.com&ctz=Europe/Athens">🌐 Απλή Προβολή (Browser)</a>
+  </div>
+</div>
+
+<div id="pinModal" class="modal">
+  <div class="mbox" style="max-width:310px;text-align:center;">
+    <div class="mhdr"><span>🔒 Κωδικός Διαχειριστή</span><button id="closePinBtn" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">×</button></div>
+    <input type="password" id="pinIn" maxlength="12" inputmode="numeric" placeholder="•••••••••" style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:12px;">
+    <div id="pinErr" style="color:#ef4444;font-size:12px;margin-bottom:10px;display:none;">Λάθος PIN!</div>
+    <button id="checkPinBtn" class="btn bsave" style="width:100%;">Ξεκλείδωμα</button>
+  </div>
+</div>
+
+<div id="choiceModal" class="modal">
+  <div class="mbox" style="max-width:320px;text-align:center;">
+    <div class="mhdr"><span>➕ Τι θέλετε να προσθέσετε;</span><button id="closeChoiceBtn" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">×</button></div>
+    <button id="chooseMatchBtn" class="btn btn-add choice-btn">⚽ Νέος Αγώνας</button>
+    <button id="chooseAnnBtn" class="btn choice-btn" style="background:#d97706;color:#fff;margin-bottom:0;">📢 Έκτακτη Ανακοίνωση</button>
+  </div>
+</div>
+
+<div id="annModal" class="modal">
+  <div class="mbox" style="max-width:380px;">
+    <div class="mhdr"><span>📢 Έκτακτη Ανακοίνωση</span><button id="closeAnnBtn" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">×</button></div>
+    <div class="fgrp">
+      <label>Κείμενο κυλιόμενου μπάνερ:</label>
+      <textarea id="fAnn" class="farea" placeholder="π.χ. Προσοχή! Η σημερινή προπόνηση ακυρώνεται λόγω βροχής..."></textarea>
+    </div>
+    <div class="mftr">
+      <button id="btnDelAnn" class="btn bdel">🗑️ Διαγραφή</button>
+      <button id="btnSaveAnn" class="btn bsave">💾 Δημοσίευση</button>
+    </div>
+  </div>
+</div>
+
+<div id="setModal" class="modal">
+  <div class="mbox" style="max-width:350px;">
+    <div class="mhdr"><span>⚙️ Ρυθμίσεις Ομάδας</span><button id="closeSetBtn" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">×</button></div>
+    <div class="fgrp"><label>🏷️ Ηλικιακή Κατηγορία (π.χ. Κ13, Κ14, Κ15)</label><input type="text" id="sCat" list="catsList"></div>
+    <p style="font-size:12px;color:#94a3b8;line-height:1.4;">Με την αλλαγή σε νέα κατηγορία δημιουργείται αυτόματα νέο κενό φύλλο αγώνων και στατιστικών.</p>
+    <div class="mftr"><button id="btnSaveSet" class="btn bsave">💾 Αποθήκευση & Sync</button></div>
+  </div>
+</div>
+
+<div id="matchModal" class="modal">
+  <div class="mbox">
+    <div class="mhdr"><span id="mTitle">➕ Νέος Αγώνας</span><button id="closeMatchBtn" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">×</button></div>
+    <input type="hidden" id="fRow"><input type="hidden" id="fNotes">
+
+    <div class="frow2">
+      <div class="fgrp"><label>📅 Ημερομηνία *</label><input type="date" id="fDate"></div>
+      <div class="fgrp"><label>⚽ Ώρα Έναρξης *</label><input type="time" id="fTime"></div>
+    </div>
+
+    <div class="frow2">
+      <div class="fgrp"><label>⏰ Συγκέντρωση (-20')</label><input type="time" id="fGather"></div>
+      <div class="fgrp"><label>⏱️ Διάρκεια (λεπτά)</label><input type="number" id="fDur" value="60"></div>
+    </div>
+
+    <div class="fgrp">
+      <label>🆚 Αντίπαλος *</label>
+      <input type="text" id="fOpp" list="oppsList" placeholder="Επιλέξτε ή γράψτε ομάδα...">
+    </div>
+
+    <div class="frow2">
+      <div class="fgrp"><label>🏟️ Έδρα</label><select id="fVenue"><option value="Εντός">🏠 Εντός</option><option value="Εκτός">✈️ Εκτός</option></select></div>
+      <div class="fgrp">
+        <label>🏆 Διοργάνωση</label>
+        <select id="fTypeSel"></select>
+        <input type="text" id="fTypeCust" placeholder="Γράψτε διοργάνωση..." style="display:none;margin-top:8px;">
+      </div>
+    </div>
+
+    <div class="fgrp">
+      <label>📍 Γήπεδο</label>
+      <select id="fLocSel"></select>
+      <div id="nvBox" class="nvbox">
+        <input type="text" id="fLocCust" placeholder="Ακριβές link χάρτη (Google Maps)..." style="margin-bottom:8px;">
+        <input type="text" id="fLocLbl" placeholder="Όνομα γηπέδου (π.χ. Γήπεδο Ρυσίου)">
+      </div>
+    </div>
+
+    <div class="frow2">
+      <div class="fgrp">
+        <label>Στολή</label>
+        <select id="fKit">
+          <option value="">-- Επιλογή --</option>
+          <option value="⚪ Άσπρη">⚪ Άσπρη</option>
+          <option value="🟢 Πράσινη">🟢 Πράσινη</option>
+        </select>
+      </div>
+      <div class="fgrp"><label>🥅 Τελικό Σκορ</label><input type="text" id="fScore" placeholder="π.χ. 2-4"></div>
+    </div>
+
+    <div class="mftr">
+      <button id="btnDel" class="btn bdel" style="display:none;" title="Οριστική Διαγραφή">🗑️</button>
+      <button id="btnCancel" class="btn bcancel" style="display:none;" title="Ακύρωση Αγώνα">🚫 Ακύρωση</button>
+      <button id="btnSave" class="btn bsave">💾 Αποθήκευση</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // === ΒΑΛΕ ΕΔΩ ΤΟ WEB APP URL ΑΠΟ ΤΟ GOOGLE APPS SCRIPT (τελειώνει σε /exec) ===
+  var API_URL = "https://script.google.com/macros/s/AKfycbxUl4t6AbrqLQnevp_3JycdE7OpDcwikgPFXG8qt-Iol2leBovTw53KiFXU7VupSGkF/exec";
+
+  var STATE = { matches: [], opps: [], venues: [], announcement: "" };
+  var COORDS_CACHE = {};
+  var WEATHER_BY_COORD = {};
+  var ACTIVE_FILTER = "all";
+  var ACTIVE_SPLIT_TAB = "comp";
+  var HERO_TARGET_TS = null;
+  var HERO_END_TS = null;
+  var PIN = "112037269";
+  var unlocked = "";
+  var pending = null;
+  var isRefreshing = false;
+  var toastTimer = null;
+
+  function byId(id) { return document.getElementById(id); }
+  function closeM(id) { byId(id).style.display = "none"; }
+  function esc(str) { return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function isCancelledMatch(m) { return String((m && m.score) || "").toUpperCase().indexOf("ΑΚΥΡ") !== -1; }
+
+  function apiGet(query) {
+    if (API_URL.indexOf("http") !== 0) return Promise.reject(new Error("Missing API_URL"));
+    return fetch(API_URL + "?" + query + "&_t=" + Date.now())
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || "Σφάλμα επικοινωνίας");
+        return res;
+      });
+  }
+
+  function apiPost(payload) {
+    return fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || "Σφάλμα αποθήκευσης");
+        return res;
+      });
+  }
+
+  function isAnyModalOpen() {
+    var ids = ["h2hModal", "calModal", "pinModal", "choiceModal", "annModal", "setModal", "matchModal"];
+    for (var i = 0; i < ids.length; i++) {
+      var el = byId(ids[i]);
+      if (el && el.style.display === "flex") return true;
+    }
+    return false;
+  }
+
+  function parseScoreGoals(m) {
+    if (!m || !m.score) return null;
+    var sm = String(m.score).match(/(\d+)\s*[-:]\s*(\d+)/);
+    if (!sm) return null;
+    var g1 = parseInt(sm[1], 10), g2 = parseInt(sm[2], 10);
+    return m.isHome ? { our: g1, opp: g2 } : { our: g2, opp: g1 };
+  }
+
+  function wmoEmoji(code) {
+    if (code === 0) return "☀️";
+    if (code === 1 || code === 2) return "⛅";
+    if (code === 3) return "☁️";
+    if (code === 45 || code === 48) return "🌫️";
+    if (code >= 51 && code <= 57) return "🌦️";
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return "🌧️";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "❄️";
+    if (code >= 95) return "⛈️";
+    return "🌤️";
+  }
+
+  function kmhToBeaufort(kmh) {
+    var v = Number(kmh) || 0;
+    if (v < 1) return 0;
+    if (v <= 5) return 1;
+    if (v <= 11) return 2;
+    if (v <= 19) return 3;
+    if (v <= 28) return 4;
+    if (v <= 38) return 5;
+    if (v <= 49) return 6;
+    if (v <= 61) return 7;
+    if (v <= 74) return 8;
+    if (v <= 88) return 9;
+    if (v <= 102) return 10;
+    if (v <= 117) return 11;
+    return 12;
+  }
+
+  function extractCoordsClient(url) {
+    if (!url) return null;
+    var s = String(url);
+    var m = s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+    if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+    m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+    m = s.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/i);
+    if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+    return null;
+  }
+
+  function coordKey(c) { return c.lat.toFixed(3) + "," + c.lng.toFixed(3); }
+
+  function getWeatherKey(isoDate, timeStr) {
+    if (!isoDate || !timeStr) return "";
+    var tm = String(timeStr).match(/(\d{1,2}):(\d{2})/);
+    if (!tm) return "";
+    var h = parseInt(tm[1], 10);
+    var m = parseInt(tm[2], 10);
+    if (m >= 30 && h < 23) h += 1;
+    var hh = (h < 10 ? "0" : "") + h;
+    return isoDate + "T" + hh + ":00";
+  }
+
+  function applyWeatherToDOM() {
+    var slots = document.querySelectorAll(".w-slot");
+    for (var i = 0; i < slots.length; i++) {
+      var wKey = slots[i].getAttribute("data-wkey");
+      var locUrl = slots[i].getAttribute("data-loc") || "";
+      var locLbl = slots[i].getAttribute("data-lbl") || "";
+      var key = locUrl || locLbl;
+      var c = COORDS_CACHE[key] || extractCoordsClient(locUrl);
+      if (!c) { slots[i].innerHTML = ''; continue; }
+      var cKey = coordKey(c);
+      var wMap = WEATHER_BY_COORD[cKey];
+      var w = wMap ? wMap[wKey] : null;
+      if (w) {
+        var rainTxt = '💧 ' + w.rainPct + '%' + (w.rainMm >= 0.5 ? ' (' + w.rainMm + ' mm)' : '');
+        slots[i].innerHTML = '<span class="wbadge">' + w.icon + ' ' + w.temp + '°C • ' + rainTxt + ' • 💨 ' + w.bft + ' Bft</span>';
+      } else {
+        slots[i].innerHTML = '';
+      }
+    }
+  }
+
+  function fetchWeatherForCoord(c) {
+    var cKey = coordKey(c);
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + c.lat.toFixed(4) +
+      "&longitude=" + c.lng.toFixed(4) +
+      "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m&models=ecmwf_ifs025,best_match&timezone=Europe%2FAthens&forecast_days=10";
+    fetch(url)
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data || !data.hourly || !data.hourly.time) return;
+        var h = data.hourly;
+        var times = h.time;
+        var temps = h.temperature_2m_ecmwf_ifs025 || h.temperature_2m_best_match || h.temperature_2m || [];
+        var tempsFb = h.temperature_2m_best_match || [];
+        var rainPcts = h.precipitation_probability_best_match || h.precipitation_probability || [];
+        var rainMms = h.precipitation_ecmwf_ifs025 || h.precipitation_best_match || h.precipitation || [];
+        var rainMmsFb = h.precipitation_best_match || [];
+        var codes = h.weather_code_ecmwf_ifs025 || h.weather_code_best_match || h.weather_code || [];
+        var codesFb = h.weather_code_best_match || [];
+        var winds = h.wind_speed_10m_ecmwf_ifs025 || h.wind_speed_10m_best_match || h.wind_speed_10m || [];
+        var windsFb = h.wind_speed_10m_best_match || [];
+        var map = {};
+        for (var i = 0; i < times.length; i++) {
+          var tVal = temps[i] != null ? temps[i] : tempsFb[i];
+          if (tVal == null) continue;
+          var cVal = codes[i] != null ? codes[i] : codesFb[i];
+          var wVal = winds[i] != null ? winds[i] : windsFb[i];
+          var rMmVal = rainMms[i] != null ? rainMms[i] : rainMmsFb[i];
+          map[times[i]] = {
+            icon: wmoEmoji(cVal),
+            temp: Math.round(tVal),
+            rainPct: rainPcts[i] != null ? Math.round(rainPcts[i]) : 0,
+            rainMm: rMmVal != null ? (Math.round(rMmVal * 10) / 10) : 0,
+            bft: kmhToBeaufort(wVal)
+          };
+        }
+        WEATHER_BY_COORD[cKey] = map;
+        applyWeatherToDOM();
+      })
+      .catch(function() {});
+  }
+
+  function loadWeatherForUpcoming(forceRefresh) {
+    var slots = document.querySelectorAll(".w-slot");
+    if (!slots.length) return;
+
+    var unresolvedMap = {};
+    var unresolvedItems = [];
+    var coordsToFetch = {};
+
+    function queueCoord(c) {
+      var k = coordKey(c);
+      if (forceRefresh || !WEATHER_BY_COORD[k]) coordsToFetch[k] = c;
+    }
+
+    for (var i = 0; i < slots.length; i++) {
+      var locUrl = slots[i].getAttribute("data-loc") || "";
+      var locLbl = slots[i].getAttribute("data-lbl") || "";
+      var key = locUrl || locLbl;
+      if (!key) continue;
+
+      if (COORDS_CACHE[key]) {
+        queueCoord(COORDS_CACHE[key]);
+      } else {
+        var direct = extractCoordsClient(locUrl);
+        if (direct) {
+          COORDS_CACHE[key] = direct;
+          queueCoord(direct);
+        } else if (!unresolvedMap[key]) {
+          unresolvedMap[key] = true;
+          unresolvedItems.push({ url: locUrl, lbl: locLbl });
+        }
+      }
+    }
+
+    Object.keys(coordsToFetch).forEach(function(k) { fetchWeatherForCoord(coordsToFetch[k]); });
+
+    if (unresolvedItems.length) {
+      apiPost({ action: "resolveCoords", items: unresolvedItems })
+        .then(function(res) {
+          var resolved = res.coords || {};
+          var extraCoords = {};
+          for (var j = 0; j < unresolvedItems.length; j++) {
+            var it = unresolvedItems[j];
+            var key = it.url || it.lbl;
+            var c = resolved[key];
+            if (!c) continue;
+            COORDS_CACHE[key] = c;
+            var k = coordKey(c);
+            if (forceRefresh || !WEATHER_BY_COORD[k]) extraCoords[k] = c;
+          }
+          Object.keys(extraCoords).forEach(function(k) { fetchWeatherForCoord(extraCoords[k]); });
+          applyWeatherToDOM();
+        })
+        .catch(function() {});
+    }
+  }
+
+  function parseMatchTimestamp(isoDate, timeStr) {
+    if (!isoDate) return null;
+    var dp = String(isoDate).split("-");
+    if (dp.length !== 3) return null;
+    var h = 12, m = 0;
+    var tm = String(timeStr || "").match(/(\d{1,2}):(\d{2})/);
+    if (tm) { h = parseInt(tm[1], 10); m = parseInt(tm[2], 10); }
+    return new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10), h, m, 0).getTime();
+  }
+
+  function updateHeroCountdown() {
+    var el = byId("heroCd");
+    if (!el || !HERO_TARGET_TS) return;
+    var now = Date.now();
+    if (now >= HERO_TARGET_TS && now <= HERO_END_TS) {
+      el.classList.add("is-live");
+      el.innerHTML = '<span class="live-dot"></span> LIVE ΤΩΡΑ';
+      return;
+    }
+    el.classList.remove("is-live");
+    if (now > HERO_END_TS) {
+      el.innerText = "⏳ Αναμονή σκορ";
+      return;
+    }
+    var diff = HERO_TARGET_TS - now;
+    var mins = Math.floor(diff / 60000);
+    var days = Math.floor(mins / 1440);
+    var hrs = Math.floor((mins % 1440) / 60);
+    var remM = mins % 60;
+    var parts = [];
+    if (days > 0) parts.push(days + "ημ");
+    if (hrs > 0 || days > 0) parts.push(hrs + "ω");
+    parts.push(remM + "λ");
+    el.innerText = "⏱️ " + parts.join(" ");
+  }
+
+  function renderHeroCard(matches, cat) {
+    var box = byId("heroCard");
+    var nowTs = Date.now();
+    var nextMatch = null;
+    var nextTs = Infinity;
+    var nextDurMs = 3600000;
+
+    for (var i = 0; i < matches.length; i++) {
+      var m = matches[i];
+      if (m.score || isCancelledMatch(m)) continue;
+      var ts = parseMatchTimestamp(m.isoDate, m.time);
+      var durMs = (parseInt(m.dur, 10) || 60) * 60000;
+      if (ts && (ts + durMs + 1800000) > nowTs && ts < nextTs) {
+        nextTs = ts;
+        nextDurMs = durMs;
+        nextMatch = m;
+      }
+    }
+
+    if (!nextMatch) {
+      HERO_TARGET_TS = null;
+      HERO_END_TS = null;
+      box.style.display = "none";
+      box.innerHTML = "";
+      return;
+    }
+
+    HERO_TARGET_TS = nextTs;
+    HERO_END_TS = nextTs + nextDurMs;
+    var oppSpan = '<span class="opp-link" data-opp="' + esc(nextMatch.opp) + '">' + esc(nextMatch.opp) + '</span>';
+    var ttlHtml = nextMatch.isHome ? ('FC RYSIO ' + esc(cat) + ' vs ' + oppSpan) : (oppSpan + ' vs FC RYSIO ' + esc(cat));
+    var locStr = String(nextMatch.loc || "");
+    var locLbl = String(nextMatch.locLbl || locStr);
+    var kitDisp = formatKitDisplay(nextMatch.kit);
+    var wKey = getWeatherKey(nextMatch.isoDate, nextMatch.time);
+    var wSlot = (wKey && (locStr || locLbl))
+      ? '<span class="w-slot" data-wkey="' + esc(wKey) + '" data-loc="' + esc(locStr) + '" data-lbl="' + esc(locLbl) + '"></span>'
+      : '';
+    var hasMap = locStr.indexOf("http") === 0;
+    var mapBtn = hasMap
+      ? '<a href="' + esc(locStr) + '" target="_blank" class="hero-map-btn">📍 Οδηγίες Χάρτη (' + esc(locLbl) + ')</a>'
+      : '';
+    var h2hBtn = '<button class="hero-h2h-btn' + (hasMap ? '' : ' full') + '" data-opp="' + esc(nextMatch.opp) + '">⚔️ Προϊστορία</button>';
+
+    box.innerHTML =
+      '<div class="hero-inner">' +
+        '<div class="hero-top">' +
+          '<span class="hero-lbl">⚡ Επόμενος Αγώνας</span>' +
+          '<span class="hero-cd" id="heroCd">⏱️ ...</span>' +
+        '</div>' +
+        '<div class="hero-title">' + ttlHtml + '</div>' +
+        '<div class="hero-sub">📅 ' + esc(nextMatch.date) + ' • ⚽ ' + esc(nextMatch.time) + ' • ' + esc(nextMatch.type) + '</div>' +
+        '<div class="hero-meta">' +
+          (nextMatch.gather ? '<span>⏰ Συγκέντρωση: ' + esc(nextMatch.gather) + '</span>' : '') +
+          (kitDisp ? '<span>' + esc(kitDisp) + '</span>' : '') +
+          wSlot +
+        '</div>' +
+        '<div class="hero-actions">' + mapBtn + h2hBtn + '</div>' +
+      '</div>';
+
+    box.style.display = "block";
+    updateHeroCountdown();
+  }
+
+  function renderSmartBadges(matches, totalPlayed, totalGf) {
+    var box = byId("smartBadges");
+    if (!totalPlayed) { box.style.display = "none"; return; }
+
+    var cleanSheets = 0;
+    var unbeaten = 0;
+    for (var i = 0; i < matches.length; i++) {
+      var g = parseScoreGoals(matches[i]);
+      if (g && g.opp === 0) cleanSheets++;
+    }
+    for (var j = matches.length - 1; j >= 0; j--) {
+      if (!matches[j].badge) continue;
+      if (matches[j].badge === "W" || matches[j].badge === "D") unbeaten++;
+      else break;
+    }
+
+    var avgGf = (totalGf / totalPlayed).toFixed(1);
+    var html = '';
+    if (unbeaten >= 2) html += '<span class="sbadge fire">🔥 ' + unbeaten + ' ματς αήττητοι</span>';
+    html += '<span class="sbadge ball">⚽ ' + avgGf + ' γκολ/αγώνα</span>';
+    html += '<span class="sbadge shield">🧤 ' + cleanSheets + ' Clean Sheets</span>';
+
+    box.innerHTML = html;
+    box.style.display = "flex";
+  }
+
+  function renderSparkline(matches) {
+    var wrap = byId("sparkWrap");
+    var pts = [];
+    for (var i = 0; i < matches.length; i++) {
+      var g = parseScoreGoals(matches[i]);
+      if (g) pts.push({ val: g.our, badge: matches[i].badge });
+    }
+    if (pts.length < 2) { wrap.style.display = "none"; return; }
+
+    var W = 300, H = 56, padX = 10, padY = 10;
+    var maxV = 1;
+    for (var k = 0; k < pts.length; k++) if (pts[k].val > maxV) maxV = pts[k].val;
+
+    var coords = [];
+    for (var j = 0; j < pts.length; j++) {
+      var x = padX + (j * (W - padX * 2) / (pts.length - 1));
+      var y = (H - padY) - ((pts[j].val / maxV) * (H - padY * 2));
+      coords.push({ x: x, y: y, val: pts[j].val, badge: pts[j].badge });
+    }
+
+    var linePts = coords.map(function(c){ return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
+    var areaPts = padX + "," + (H - padY) + " " + linePts + " " + (W - padX) + "," + (H - padY);
+    var dots = coords.map(function(c){
+      var col = c.badge === "W" ? "#10b981" : (c.badge === "D" ? "#f59e0b" : "#ef4444");
+      return '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="3.4" fill="' + col + '" stroke="#0f172a" stroke-width="1.2"></circle>';
+    }).join("");
+
+    byId("sparkRange").innerText = pts.length + " αγώνες (max " + maxV + " γκολ)";
+    byId("sparkBox").innerHTML =
+      '<svg class="spark-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+        '<defs><linearGradient id="spGrad" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>' +
+          '<stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>' +
+        '</linearGradient></defs>' +
+        '<polygon points="' + areaPts + '" fill="url(#spGrad)"></polygon>' +
+        '<polyline points="' + linePts + '" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>' +
+        dots +
+      '</svg>';
+    wrap.style.display = "block";
+  }
+
+  function renderRecords(matches) {
+    var card = byId("recordsCard");
+    var bestWin = null, bestDiff = -1, bestWinOur = -1;
+    var maxStreak = 0, curStreak = 0;
+    var topProd = null, topGoals = -1;
+
+    for (var i = 0; i < matches.length; i++) {
+      var m = matches[i];
+      var g = parseScoreGoals(m);
+      if (!g) continue;
+
+      if (m.badge === "W") {
+        curStreak++;
+        if (curStreak > maxStreak) maxStreak = curStreak;
+        var diff = g.our - g.opp;
+        if (diff > bestDiff || (diff === bestDiff && g.our > bestWinOur)) {
+          bestDiff = diff; bestWinOur = g.our; bestWin = m;
+        }
+      } else {
+        curStreak = 0;
+      }
+
+      if (g.our > topGoals) { topGoals = g.our; topProd = m; }
+    }
+
+    if (!bestWin && !topProd) { card.style.display = "none"; return; }
+
+    byId("recordsGrid").innerHTML =
+      '<div class="rec-box"><div class="rec-ico">🏆</div><div class="rec-val">' + (bestWin ? esc(bestWin.score) : '-') + '</div><div class="rec-sub">' + (bestWin ? 'Νίκη vs ' + esc(bestWin.opp) : 'Μεγαλύτερη Νίκη') + '</div></div>' +
+      '<div class="rec-box"><div class="rec-ico">🔥</div><div class="rec-val">' + maxStreak + ' σερί</div><div class="rec-sub">Νικηφόρο Σερί</div></div>' +
+      '<div class="rec-box"><div class="rec-ico">⚡</div><div class="rec-val">' + (topProd ? topGoals + ' γκολ' : '-') + '</div><div class="rec-sub">' + (topProd ? 'vs ' + esc(topProd.opp) : 'Πιο Παραγωγικό') + '</div></div>';
+    card.style.display = "block";
+  }
+
+  function renderSplitTable() {
+    var o = STATE.off || {p:0,w:0,d:0,l:0,gf:0,ga:0};
+    var f = STATE.fr || {p:0,w:0,d:0,l:0,gf:0,ga:0};
+    if (ACTIVE_SPLIT_TAB === "comp") {
+      byId("splitColHdr").innerText = "Κατηγορία";
+      byId("splitBody").innerHTML =
+        '<tr><td><strong>🏆 Επίσημα</strong></td><td>'+o.p+'</td><td>'+o.w+'-'+o.d+'-'+o.l+'</td><td>'+o.gf+'-'+o.ga+'</td></tr>' +
+        '<tr><td><strong>🤝 Φιλικά</strong></td><td>'+f.p+'</td><td>'+f.w+'-'+f.d+'-'+f.l+'</td><td>'+f.gf+'-'+f.ga+'</td></tr>';
+    } else {
+      var hm = {p:0,w:0,d:0,l:0,gf:0,ga:0}, aw = {p:0,w:0,d:0,l:0,gf:0,ga:0};
+      var matches = STATE.matches || [];
+      for (var i = 0; i < matches.length; i++) {
+        var m = matches[i];
+        var g = parseScoreGoals(m);
+        if (!g) continue;
+        var tgt = m.isHome ? hm : aw;
+        tgt.p++; tgt.gf += g.our; tgt.ga += g.opp;
+        if (m.badge === "W") tgt.w++;
+        else if (m.badge === "D") tgt.d++;
+        else if (m.badge === "L") tgt.l++;
+      }
+      byId("splitColHdr").innerText = "Έδρα";
+      byId("splitBody").innerHTML =
+        '<tr><td><strong>🏠 Εντός</strong></td><td>'+hm.p+'</td><td>'+hm.w+'-'+hm.d+'-'+hm.l+'</td><td>'+hm.gf+'-'+hm.ga+'</td></tr>' +
+        '<tr><td><strong>✈️ Εκτός</strong></td><td>'+aw.p+'</td><td>'+aw.w+'-'+aw.d+'-'+aw.l+'</td><td>'+aw.gf+'-'+aw.ga+'</td></tr>';
+    }
+  }
+
+  function openH2H(oppName) {
+    var target = String(oppName || "").trim();
+    if (!target) return;
+    var low = target.toLowerCase();
+    var matches = STATE.matches || [];
+    var list = [];
+    var w = 0, d = 0, l = 0, gf = 0, ga = 0;
+
+    for (var i = matches.length - 1; i >= 0; i--) {
+      var m = matches[i];
+      if (String(m.opp || "").trim().toLowerCase() !== low) continue;
+      list.push(m);
+      var g = parseScoreGoals(m);
+      if (g) {
+        gf += g.our; ga += g.opp;
+        if (m.badge === "W") w++;
+        else if (m.badge === "D") d++;
+        else if (m.badge === "L") l++;
+      }
+    }
+
+    byId("h2hTitle").innerText = "⚔️ vs " + target;
+    byId("h2hStats").innerHTML =
+      '<div class="sbox"><div class="sval" style="font-size:17px;color:#10b981;">'+w+'</div><div class="slbl">Νίκες</div></div>' +
+      '<div class="sbox"><div class="sval" style="font-size:17px;color:#f59e0b;">'+d+'</div><div class="slbl">Ισοπ.</div></div>' +
+      '<div class="sbox"><div class="sval" style="font-size:17px;color:#ef4444;">'+l+'</div><div class="slbl">Ήττες</div></div>' +
+      '<div class="sbox"><div class="sval" style="font-size:17px;">'+gf+'-'+ga+'</div><div class="slbl">Γκολ</div></div>';
+
+    var rows = list.map(function(m){
+      var pill = isCancelledMatch(m)
+        ? '<span class="spill CANC" style="padding:3px 9px;">🚫 ΑΚΥΡΩΘΗΚΕ</span>'
+        : (m.score
+          ? '<span class="spill '+esc(m.badge)+'" style="padding:3px 9px;font-size:12px;">'+esc(m.score)+'</span>'
+          : '<span class="spill" style="background:#334155;padding:3px 9px;font-size:12px;">'+esc(m.time)+'</span>');
+      return '<div class="h2h-row"><div><strong>'+esc(m.date)+'</strong> • '+(m.isHome?'🏠 Εντός':'✈️ Εκτός')+'<div style="font-size:11px;color:#94a3b8;">'+esc(m.type)+'</div></div>'+pill+'</div>';
+    }).join('');
+
+    byId("h2hList").innerHTML = rows || '<div style="text-align:center;color:#94a3b8;font-size:13px;">Δεν υπάρχουν καταγεγραμμένοι αγώνες.</div>';
+    byId("h2hModal").style.display = "flex";
+  }
+
+  function formatKitDisplay(k) {
+    if (!k) return "";
+    var low = String(k).toLowerCase();
+    if (low.indexOf("άσπρ") !== -1) return "⚪ Άσπρη";
+    if (low.indexOf("πράσιν") !== -1) return "🟢 Πράσινη";
+    return String(k);
+  }
+
+  function showToast(msg, err) {
+    var t = byId("toast");
+    t.style.display = "block";
+    t.style.background = err ? "#7f1d1d" : "#065f46";
+    t.style.borderColor = err ? "#ef4444" : "#10b981";
+    t.innerText = (err ? "❌ " : "✅ ") + msg;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { t.style.display = "none"; }, 4500);
+  }
+
+  function updateTimestamp() {
+    var now = new Date();
+    var dd = (now.getDate() < 10 ? "0" : "") + now.getDate();
+    var mo = (now.getMonth() + 1 < 10 ? "0" : "") + (now.getMonth() + 1);
+    var yy = now.getFullYear();
+    var hh = (now.getHours() < 10 ? "0" : "") + now.getHours();
+    var mm = (now.getMinutes() < 10 ? "0" : "") + now.getMinutes();
+    byId("lastUpd").innerText = "🕒 Τελευταία ενημέρωση: " + dd + "/" + mo + "/" + yy + ", " + hh + ":" + mm;
+  }
+
+  function getNextMatchday() {
+    var matches = STATE.matches || [];
+    for (var i = matches.length - 1; i >= 0; i--) {
+      var t = String(matches[i].type || "").replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]|\uFE0F/g, "").trim();
+      var m = t.match(/(\d+)(η\s+Αγωνιστική)/i);
+      if (m) return t.replace(/(\d+)(η\s+Αγωνιστική)/i, (parseInt(m[1], 10) + 1) + m[2]);
+    }
+    return "1η Αγωνιστική";
+  }
+
+  function populateTypeSelect(currentVal) {
+    var nextMd = getNextMatchday();
+    var sel = byId("fTypeSel");
+    var cust = byId("fTypeCust");
+    sel.innerHTML =
+      '<option value="' + esc(nextMd) + '">🏆 ' + esc(nextMd) + '</option>' +
+      '<option value="Φιλικός Αγώνας">🤝 Φιλικός Αγώνας</option>' +
+      '<option value="__CUSTOM__">✏️ Άλλο (Ελεύθερο κείμενο)...</option>';
+
+    if (currentVal) {
+      if (currentVal === nextMd || currentVal === "Φιλικός Αγώνας") {
+        sel.value = currentVal; cust.style.display = "none"; cust.value = "";
+      } else {
+        sel.value = "__CUSTOM__"; cust.style.display = "block"; cust.value = currentVal;
+      }
+    } else {
+      sel.value = nextMd; cust.style.display = "none"; cust.value = "";
+    }
+  }
+
+  function calcGather() {
+    var v = byId("fTime").value;
+    if (!v) return;
+    var p = v.split(":"), h = parseInt(p[0],10), m = parseInt(p[1],10) - 20;
+    if (m < 0) { m += 60; h = (h + 23) % 24; }
+    byId("fGather").value = (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  }
+
+  function reqPin(cb) {
+    if (unlocked === PIN) return cb();
+    pending = cb;
+    byId("pinIn").value = "";
+    byId("pinErr").style.display = "none";
+    byId("pinModal").style.display = "flex";
+    setTimeout(function(){ byId("pinIn").focus(); }, 100);
+  }
+
+  function checkPin() {
+    if (byId("pinIn").value.trim() === PIN) {
+      unlocked = PIN;
+      closeM("pinModal");
+      if (pending) { var fn = pending; pending = null; fn(); }
+    } else {
+      byId("pinErr").style.display = "block";
+    }
+  }
+
+  function openEdit(i) {
+    reqPin(function(){
+      var m = STATE.matches[i];
+      if (!m) return;
+      byId("mTitle").innerText = "✏️ Επεξεργασία Αγώνα";
+      byId("fRow").value = m.rowIndex; byId("fDate").value = m.isoDate;
+      byId("fTime").value = m.time; byId("fGather").value = m.gather;
+      byId("fDur").value = m.dur || "60"; byId("fOpp").value = m.opp;
+      byId("fVenue").value = m.isHome ? "Εντός" : "Εκτός";
+      populateTypeSelect(m.type);
+      var s = byId("fLocSel"); s.value = m.loc || "";
+      if (m.loc && s.value !== m.loc) {
+        s.value = "__NEW__"; byId("nvBox").style.display = "block";
+        byId("fLocCust").value = m.loc; byId("fLocLbl").value = m.locLbl;
+      } else {
+        byId("nvBox").style.display = "none";
+      }
+      byId("fKit").value = formatKitDisplay(m.kit);
+      byId("fScore").value = m.score;
+      byId("fNotes").value = m.notes || "";
+      byId("btnDel").style.display = "inline-flex";
+      byId("btnCancel").style.display = isCancelledMatch(m) ? "none" : "inline-flex";
+      byId("matchModal").style.display = "flex";
+      if (!m.gather && m.time) calcGather();
+    });
+  }
+
+  function renderMatchesList() {
+    var cat = STATE.cat || "Κ13";
+    var now = new Date();
+    var todayIso = now.getFullYear() + "-" + ((now.getMonth()+1<10)?"0":"") + (now.getMonth()+1) + "-" + ((now.getDate()<10)?"0":"") + now.getDate();
+
+    var matches = STATE.matches || [];
+    var mhtml = '';
+    for (var i = matches.length - 1; i >= 0; i--) {
+      var m = matches[i];
+      var isCancelled = isCancelledMatch(m);
+      var isFriendly = String(m.type || "").toLowerCase().indexOf("φιλικ") !== -1;
+
+      if (ACTIVE_FILTER === "upcoming" && (m.score || isCancelled || !m.isoDate || m.isoDate < todayIso)) continue;
+      if (ACTIVE_FILTER === "official" && isFriendly) continue;
+      if (ACTIVE_FILTER === "friendly" && !isFriendly) continue;
+      if (ACTIVE_FILTER === "home" && !m.isHome) continue;
+      if (ACTIVE_FILTER === "away" && m.isHome) continue;
+
+      var oppSpan = '<span class="opp-link" data-opp="' + esc(m.opp) + '">' + esc(m.opp) + '</span>';
+      var ttlHtml = m.isHome ? ('FC RYSIO ' + esc(cat) + ' vs ' + oppSpan) : (oppSpan + ' vs FC RYSIO ' + esc(cat));
+      var sc = isCancelled
+        ? '<div class="spill CANC">🚫 ΑΚΥΡΩΘΗΚΕ</div>'
+        : (m.score ? '<div class="spill '+esc(m.badge)+'">'+esc(m.score)+'</div>' : '<div class="spill" style="background:#334155;">'+esc(m.time)+'</div>');
+      var locStr = String(m.loc || "");
+      var locLbl = String(m.locLbl || locStr);
+      var mp = locStr.indexOf('http') === 0 ? '<a href="'+esc(locStr)+'" target="_blank" class="mlink">📍 '+esc(locLbl)+'</a>' : (locStr ? '📍 '+esc(locLbl) : '');
+      var kitDisp = formatKitDisplay(m.kit);
+
+      var wSlot = '';
+      if (!isCancelled && !m.score && m.isoDate && m.isoDate >= todayIso && m.time && (locStr || locLbl)) {
+        var wKey = getWeatherKey(m.isoDate, m.time);
+        if (wKey) wSlot = '<span class="w-slot" data-wkey="' + esc(wKey) + '" data-loc="' + esc(locStr) + '" data-lbl="' + esc(locLbl) + '"></span>';
+      }
+
+      var metaHtml = isCancelled
+        ? '<span class="canc-note">🚫 Ο αγώνας ακυρώθηκε</span>'
+        : ((m.gather?'<span>⏰ '+esc(m.gather)+'</span>':'')+(kitDisp?'<span>'+esc(kitDisp)+'</span>':'')+(mp?'<span>'+mp+'</span>':'')+wSlot);
+
+      mhtml += '<div class="mcard'+(isCancelled?' cancelled':'')+'"><div class="mtop"><span>'+esc(m.date)+' • '+esc(m.type)+'</span><div class="mtop-right"><span class="tag '+(m.isHome?'home':'away')+'">'+(m.isHome?'🏠 Εντός':'✈️ Εκτός')+'</span><button class="h2h-btn" data-opp="'+esc(m.opp)+'" title="Προϊστορία">⚔️</button><button class="ebtn" data-idx="'+i+'">✏️</button></div></div>' +
+        '<div class="mmain"><div>'+ttlHtml+'</div>'+sc+'</div>' +
+        '<div class="mmeta">'+metaHtml+'</div></div>';
+    }
+    byId("matchesBox").innerHTML = mhtml || '<div class="card" style="text-align:center;color:#94a3b8;">Δεν βρέθηκαν αγώνες σε αυτό το φίλτρο.</div>';
+    applyWeatherToDOM();
+  }
+
+  function renderAll(d, forceWeather) {
+    if (!d) return;
+    STATE = d;
+    updateTimestamp();
+
+    var cat = d.cat || "Κ13";
+    byId("hdrBadge").innerText = "⚽ " + cat;
+    byId("hdrTitle").innerText = "FC RYSIO " + cat;
+    byId("seasonTitle").innerText = "📊 Συνολική Εικόνα Σεζόν (" + cat + ")";
+    byId("sCat").value = cat;
+
+    var ann = String(d.announcement || "").trim();
+    if (ann) {
+      byId("tickerText").innerText = "📢  " + ann;
+      byId("tickerWrap").style.display = "block";
+    } else {
+      byId("tickerWrap").style.display = "none";
+    }
+
+    var o = d.off || {p:0,w:0,d:0,l:0,gf:0,ga:0};
+    var f = d.fr || {p:0,w:0,d:0,l:0,gf:0,ga:0};
+    var p = o.p + f.p, w = o.w + f.w, dr = o.d + f.d, l = o.l + f.l, gf = o.gf + f.gf, ga = o.ga + f.ga;
+    byId("stP").innerText = p; byId("stW").innerText = w; byId("stD").innerText = dr; byId("stL").innerText = l;
+
+    var wp = p > 0 ? Math.round((w / p) * 100) : 0;
+    byId("winPctTxt").innerText = wp + "%";
+    byId("barWin").style.width = wp + "%";
+
+    var tg = gf + ga, gfp = tg > 0 ? Math.round((gf / tg) * 100) : 50;
+    byId("gfTxt").innerText = "⚔️ Επίθεση (" + gf + ")";
+    byId("gaTxt").innerText = "Άμυνα (" + ga + ") 🛡️";
+    byId("barGf").style.width = gfp + "%";
+    byId("barGa").style.width = (100 - gfp) + "%";
+
+    var last5 = d.last5 || [];
+    byId("formDots").innerHTML = last5.length
+      ? last5.map(function(x){ return '<span class="fdot '+x+'">'+(x==='W'?'Ν':x==='D'?'Ι':'Η')+'</span>'; }).join('')
+      : '<span style="color:#888;font-size:12px;">Χωρίς σκορ</span>';
+
+    var matches = d.matches || [];
+    renderSmartBadges(matches, p, gf);
+    renderSparkline(matches);
+    renderRecords(matches);
+    renderSplitTable();
+
+    byId("oppsList").innerHTML = (d.opps || []).map(function(x){ return '<option value="'+esc(x)+'">'; }).join('');
+    byId("fLocSel").innerHTML = '<option value="">-- Επιλέξτε γήπεδο --</option>' +
+      (d.venues || []).map(function(v){ return '<option value="'+esc(v.val)+'">📍 '+esc(v.lbl)+'</option>'; }).join('') +
+      '<option value="__NEW__">➕ Επικόλληση νέου link / γηπέδου...</option>';
+
+    renderHeroCard(matches, cat);
+    renderMatchesList();
+    loadWeatherForUpcoming(!!forceWeather);
+  }
+
+  function silentRefresh(isManual) {
+    if (isRefreshing || (!isManual && isAnyModalOpen())) return;
+    isRefreshing = true;
+    var btn = byId("manualRefBtn");
+    if (isManual && btn) { btn.disabled = true; btn.innerText = "⏳..."; }
+    apiGet("action=getData")
+      .then(function(res) {
+        isRefreshing = false;
+        if (btn) { btn.disabled = false; btn.innerText = "↻ Ανανέωση"; }
+        if (!isAnyModalOpen()) renderAll(res.data, isManual);
+      })
+      .catch(function() {
+        isRefreshing = false;
+        if (btn) { btn.disabled = false; btn.innerText = "↻ Ανανέωση"; }
+      });
+  }
+
+  function resetBtns() {
+    ["btnSave","btnDel","btnCancel","btnSaveSet","syncBtn","btnSaveAnn","btnDelAnn"].forEach(function(id){
+      var el = byId(id); if (el) el.disabled = false;
+    });
+    byId("btnSave").innerText = "💾 Αποθήκευση";
+    byId("btnCancel").innerText = "🚫 Ακύρωση";
+    byId("btnSaveSet").innerText = "💾 Αποθήκευση & Sync";
+    byId("syncBtn").innerText = "🔄";
+    byId("btnSaveAnn").innerText = "💾 Δημοσίευση";
+  }
+
+  function onDone(res) {
+    ["matchModal","setModal","annModal","choiceModal"].forEach(closeM);
+    resetBtns();
+    renderAll(res.data, false);
+    showToast(res.message, false);
+  }
+
+  function onFail(err) {
+    resetBtns();
+    var msg = err && err.message ? err.message : String(err);
+    showToast(msg, true);
+    var box = byId("matchesBox");
+    if (box && box.innerText.indexOf("⏳") !== -1) {
+      box.innerHTML = '<div class="card" style="text-align:center;color:#ef4444;">❌ ' + esc(msg) + '</div>';
+    }
+  }
+
+  byId("calBtn").addEventListener("click", function() { byId("calModal").style.display = "flex"; });
+  byId("closeCalBtn").addEventListener("click", function() { closeM("calModal"); });
+  byId("closeH2hBtn").addEventListener("click", function() { closeM("h2hModal"); });
+
+  byId("splitTabs").addEventListener("click", function(e) {
+    var btn = e.target.closest ? e.target.closest(".seg-btn") : null;
+    if (!btn) return;
+    ACTIVE_SPLIT_TAB = btn.getAttribute("data-tab") || "comp";
+    var btns = byId("splitTabs").querySelectorAll(".seg-btn");
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i] === btn);
+    renderSplitTable();
+  });
+
+  byId("filterBar").addEventListener("click", function(e) {
+    var btn = e.target.closest ? e.target.closest(".fpill") : null;
+    if (!btn) return;
+    ACTIVE_FILTER = btn.getAttribute("data-filter") || "all";
+    var pills = byId("filterBar").querySelectorAll(".fpill");
+    for (var i = 0; i < pills.length; i++) pills[i].classList.toggle("active", pills[i] === btn);
+    renderMatchesList();
+  });
+
+  byId("heroCard").addEventListener("click", function(e) {
+    var h2h = e.target.closest ? e.target.closest(".opp-link, .hero-h2h-btn") : null;
+    if (h2h) openH2H(h2h.getAttribute("data-opp"));
+  });
+
+  byId("matchesBox").addEventListener("click", function(e) {
+    var h2h = e.target.closest ? e.target.closest(".opp-link, .h2h-btn") : null;
+    if (h2h) return openH2H(h2h.getAttribute("data-opp"));
+    var btn = e.target.closest ? e.target.closest(".ebtn") : null;
+    if (btn) openEdit(parseInt(btn.getAttribute("data-idx"), 10));
+  });
+
+  byId("manualRefBtn").addEventListener("click", function() { silentRefresh(true); });
+  byId("addBtn").addEventListener("click", function() { reqPin(function(){ byId("choiceModal").style.display = "flex"; }); });
+  byId("syncBtn").addEventListener("click", function() {
+    reqPin(function(){
+      byId("syncBtn").disabled = true; byId("syncBtn").innerText = "⏳";
+      apiPost({ action: "runSync", pin: unlocked }).then(onDone).catch(onFail);
+    });
+  });
+  byId("setBtn").addEventListener("click", function() { reqPin(function(){ byId("setModal").style.display = "flex"; }); });
+
+  byId("closePinBtn").addEventListener("click", function(){ closeM("pinModal"); });
+  byId("checkPinBtn").addEventListener("click", checkPin);
+  byId("pinIn").addEventListener("keyup", function(e){ if (e.key === "Enter") checkPin(); });
+
+  byId("closeChoiceBtn").addEventListener("click", function(){ closeM("choiceModal"); });
+  byId("chooseMatchBtn").addEventListener("click", function(){
+    closeM("choiceModal");
+    byId("mTitle").innerText = "➕ Νέος Αγώνας";
+    ["fRow","fDate","fTime","fGather","fOpp","fLocSel","fLocCust","fLocLbl","fKit","fScore","fNotes"].forEach(function(id){ byId(id).value = ""; });
+    populateTypeSelect("");
+    byId("fDur").value = "60"; byId("fVenue").value = "Εντός";
+    byId("nvBox").style.display = "none";
+    byId("btnDel").style.display = "none";
+    byId("btnCancel").style.display = "none";
+    byId("matchModal").style.display = "flex";
+  });
+  byId("chooseAnnBtn").addEventListener("click", function(){
+    closeM("choiceModal");
+    byId("fAnn").value = STATE.announcement || "";
+    byId("btnDelAnn").style.display = STATE.announcement ? "inline-flex" : "none";
+    byId("annModal").style.display = "flex";
+    setTimeout(function(){ byId("fAnn").focus(); }, 100);
+  });
+
+  byId("closeAnnBtn").addEventListener("click", function(){ closeM("annModal"); });
+  byId("btnSaveAnn").addEventListener("click", function(){
+    byId("btnSaveAnn").disabled = true; byId("btnDelAnn").disabled = true; byId("btnSaveAnn").innerText = "⏳...";
+    apiPost({ action: "saveAnnouncement", text: byId("fAnn").value.trim(), pin: unlocked }).then(onDone).catch(onFail);
+  });
+  byId("btnDelAnn").addEventListener("click", function(){
+    byId("btnSaveAnn").disabled = true; byId("btnDelAnn").disabled = true; byId("btnSaveAnn").innerText = "⏳...";
+    apiPost({ action: "saveAnnouncement", text: "", pin: unlocked }).then(onDone).catch(onFail);
+  });
+
+  byId("closeSetBtn").addEventListener("click", function(){ closeM("setModal"); });
+  byId("btnSaveSet").addEventListener("click", function(){
+    var c = byId("sCat").value.trim();
+    if (!c) return alert("Εισάγετε κατηγορία.");
+    byId("btnSaveSet").disabled = true; byId("btnSaveSet").innerText = "⏳...";
+    apiPost({ action: "saveCategory", category: c, pin: unlocked }).then(onDone).catch(onFail);
+  });
+
+  byId("closeMatchBtn").addEventListener("click", function(){ closeM("matchModal"); });
+  byId("fTime").addEventListener("change", calcGather);
+  byId("fTypeSel").addEventListener("change", function(){
+    var isCust = byId("fTypeSel").value === "__CUSTOM__";
+    byId("fTypeCust").style.display = isCust ? "block" : "none";
+    if (isCust) byId("fTypeCust").focus();
+  });
+  byId("fLocSel").addEventListener("change", function(){
+    byId("nvBox").style.display = byId("fLocSel").value === "__NEW__" ? "block" : "none";
+  });
+
+  byId("btnSave").addEventListener("click", function(){
+    var sel = byId("fLocSel").value;
+    var typeSel = byId("fTypeSel").value;
+    var finalType = typeSel === "__CUSTOM__" ? byId("fTypeCust").value.trim() : typeSel;
+    var p = {
+      rowIndex: byId("fRow").value, date: byId("fDate").value, time: byId("fTime").value,
+      gather: byId("fGather").value, duration: byId("fDur").value, opponent: byId("fOpp").value,
+      venue: byId("fVenue").value, type: finalType,
+      location: sel === "__NEW__" ? byId("fLocCust").value.trim() : sel,
+      locationLabel: sel === "__NEW__" ? byId("fLocLbl").value.trim() : "",
+      kit: byId("fKit").value, score: byId("fScore").value, notes: byId("fNotes").value
+    };
+    if (!p.date || !p.time || !p.opponent) return alert("Συμπληρώστε Ημερομηνία, Ώρα και Αντίπαλο.");
+    if (sel === "__NEW__" && p.location.indexOf("http") === 0 && !p.locationLabel) {
+      return alert("Εισάγετε και ένα όνομα γηπέδου (π.χ. Γήπεδο Ρυσίου) για να αποθηκευτεί στη λίστα.");
+    }
+    byId("btnSave").disabled = true; byId("btnCancel").disabled = true; byId("btnDel").disabled = true;
+    byId("btnSave").innerText = "⏳...";
+    apiPost({ action: "saveMatch", matchData: p, pin: unlocked }).then(onDone).catch(onFail);
+  });
+
+  byId("btnCancel").addEventListener("click", function(){
+    if (!confirm("Ακύρωση αγώνα; Θα αφαιρεθεί από τα ημερολόγια και θα εμφανίζεται ως ΑΚΥΡΩΘΗΚΕ στο site.")) return;
+    byId("btnSave").disabled = true; byId("btnCancel").disabled = true; byId("btnDel").disabled = true;
+    byId("btnCancel").innerText = "⏳...";
+    apiPost({ action: "cancelMatch", rowIndex: byId("fRow").value, pin: unlocked }).then(onDone).catch(onFail);
+  });
+
+  byId("btnDel").addEventListener("click", function(){
+    if (!confirm("Οριστική διαγραφή αγώνα από παντού;")) return;
+    byId("btnSave").disabled = true; byId("btnCancel").disabled = true; byId("btnDel").disabled = true;
+    apiPost({ action: "deleteMatch", rowIndex: byId("fRow").value, pin: unlocked }).then(onDone).catch(onFail);
+  });
+
+  var SESSION_ID = "u_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+  function pingOnlineUsers(force) {
+    if (!force && document.visibilityState !== "visible") return;
+    apiGet("action=ping&sid=" + encodeURIComponent(SESSION_ID))
+      .then(function(res) {
+        if (!res.count) return;
+        byId("onlineCnt").innerText = res.count;
+        byId("onlinePill").style.display = "inline-flex";
+      })
+      .catch(function() {});
+  }
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible") {
+      silentRefresh(false);
+      pingOnlineUsers(false);
+    }
+  });
+
+  setInterval(function() { if (document.visibilityState === "visible") silentRefresh(false); }, 120000);
+  setInterval(function() { pingOnlineUsers(false); }, 60000);
+  setInterval(updateHeroCountdown, 30000);
+
+  if (API_URL.indexOf("http") !== 0) {
+    byId("matchesBox").innerHTML = '<div class="card" style="text-align:center;color:#f59e0b;">⚙️ Βάλτε το Web App URL του Google Apps Script στη μεταβλητή <strong>API_URL</strong> μέσα στο index.html.</div>';
+  } else {
+    byId("matchesBox").innerHTML = '<div class="card" style="text-align:center;color:#38bdf8;">⏳ Φόρτωση αγώνων...</div>';
+    apiGet("action=getData")
+      .then(function(res) {
+        renderAll(res.data, true);
+        pingOnlineUsers(true);
+      })
+      .catch(onFail);
+  }
+})();
+</script>
+</body>
+</html>
