@@ -19,6 +19,9 @@
 <body>
   <iframe id="appFrame" allow="clipboard-write" allowfullscreen></iframe>
   <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    }
     var APP_URL = "https://script.google.com/macros/s/AKfycbxfnB7C7Qf12Mh3W_vvjM-xY_F0zXiTPe3y24RCMUH_RYxDRuHStqAhNj5lk80Qwgpn/exec";
     var uid = localStorage.getItem("fc_rysio_uid");
     if (!uid) {
