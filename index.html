@@ -2,31 +2,37 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1e293b">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FC RYSIO">
 <title>FC RYSIO • Live Match Center</title>
 <link rel="icon" type="image/jpeg" href="icon.JPG">
 <link rel="apple-touch-icon" href="icon.JPG">
 <link rel="manifest" href="manifest.json">
 <style>
+  * { box-sizing: border-box; }
   html, body {
     margin: 0;
     padding: 0;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
     background: #0f172a;
     color: #f8fafc;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
+    overscroll-behavior: none;
   }
   iframe {
     position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
     border: none;
     display: block;
     background: #0f172a;
@@ -41,7 +47,7 @@
         navigator.serviceWorker.register("./sw.js").catch(function() {});
       }
 
-      var APP_URL = "https://script.google.com/macros/s/AKfycbxfnB7C7Qf12Mh3W_vvjM-xY_F0zXiTPe3y24RCMUH_RYxDRuHStqAhNj5lk80Qwgpn/exec";
+      var APP_URL = "";
       if (!APP_URL || APP_URL.indexOf("http") !== 0) {
         document.body.innerHTML = '<div style="padding:24px;text-align:center;">⚠️ Βάλε το Web App URL (/exec) στη μεταβλητή APP_URL μέσα στο index.html.</div>';
         return;
