@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1e293b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="FC RYSIO">
 <title>FC RYSIO • Live Match Center</title>
 <link rel="icon" type="image/jpeg" href="icon.JPG">
@@ -27,7 +27,10 @@
   }
   #appFrame {
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     border: none;
@@ -77,31 +80,40 @@
 
       var frame = document.getElementById("appFrame");
       var probe = document.getElementById("safeProbe");
+      var dashWin = null;
 
       function sendSafeInsets() {
-        if (!frame || !frame.contentWindow || !probe) return;
+        if (!probe || !frame) return;
         var cs = window.getComputedStyle(probe);
+        var rect = frame.getBoundingClientRect();
         var payload = {
           type: "fc_rysio_insets",
           t: parseFloat(cs.paddingTop) || 0,
           r: parseFloat(cs.paddingRight) || 0,
           b: parseFloat(cs.paddingBottom) || 0,
-          l: parseFloat(cs.paddingLeft) || 0
+          l: parseFloat(cs.paddingLeft) || 0,
+          vw: Math.round(rect.width || window.innerWidth || 0),
+          vh: Math.round(rect.height || window.innerHeight || 0)
         };
-        try {
-          frame.contentWindow.postMessage(payload, "*");
-        } catch (e) {}
+        if (dashWin) {
+          try { dashWin.postMessage(payload, "*"); } catch (e) {}
+        }
+        if (frame.contentWindow) {
+          try { frame.contentWindow.postMessage(payload, "*"); } catch (e) {}
+        }
       }
 
-      frame.addEventListener("load", function() {
-        sendSafeInsets();
-        setTimeout(sendSafeInsets, 350);
-        setTimeout(sendSafeInsets, 1200);
+      window.addEventListener("message", function(ev) {
+        if (ev && ev.data && ev.data.type === "fc_rysio_hello" && ev.source) {
+          dashWin = ev.source;
+          sendSafeInsets();
+        }
       });
+
       window.addEventListener("resize", sendSafeInsets);
       window.addEventListener("orientationchange", function() {
-        setTimeout(sendSafeInsets, 120);
-        setTimeout(sendSafeInsets, 400);
+        setTimeout(sendSafeInsets, 100);
+        setTimeout(sendSafeInsets, 350);
       });
 
       var sep = APP_URL.indexOf("?") === -1 ? "?" : "&";
